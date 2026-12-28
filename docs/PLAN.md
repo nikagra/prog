@@ -5,7 +5,10 @@ Gdzie projekt stoi i co dalej. Każdy wątek zaczyna od tego pliku. Prawa i budo
 ## Stan (2026-12-28)
 
 - **Kodu aplikacji jeszcze nie ma.** Gotowe są specyfikacja, rdzeń referencyjny w Pythonie z 33 testami i zmyślony świat na 180 dni.
-- **Folder:** `~/Projects/prog` na MacBooku. Repozytorium git i GitHub powstaną w kroku 0.
+- **Krok 0 jest zrobiony.** Przeszły 33 testy, `check.mjs` potwierdza zgodność 436 stanów i 379 zdarzeń, a `generate.py` odtwarza dane bez różnic.
+- **Folder:** `~/Projects/prog` na MacBooku. Kod jest też w prywatnym repozytorium [nikagra/prog](https://github.com/nikagra/prog), gałąź `main`.
+- **Python:** na MacBooku jest tylko systemowy 3.9.6, a START.md wymaga 3.11 lub nowszego. Testy na nim przechodzą, ale przed etapem 2 trzeba zainstalować nowszy, jeśli serwer powstanie w Pythonie.
+- **Dalej:** etap 1, zaczynając od planu do akceptacji Mikity.
 
 ## Na co odpowiada ten PoC
 
@@ -16,7 +19,7 @@ Gdzie projekt stoi i co dalej. Każdy wątek zaczyna od tego pliku. Prawa i budo
 
 Kryteria ukończenia etapów są w SPEC, a prompty do nich w [START.md](../START.md).
 
-- [ ] **0. Fundament**
+- [x] **0. Fundament**
   - Załóż repozytorium git z gałęzią `main` i zrób pierwszy commit.
   - Uruchom sprawdzenia z `CLAUDE.md`. Powinny przejść 33 testy, a dane mają być zgodne.
   - Załóż prywatne repozytorium `nikagra/prog` na GitHubie i wypchnij `main`. Jeśli brakuje dostępu, powiedz Mikicie, co ma zrobić.
