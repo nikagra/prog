@@ -2,34 +2,27 @@
 
 Gdzie projekt stoi i co dalej. Każdy wątek zaczyna od tego pliku. Prawa i budowa są w [SPEC.md](SPEC.md), odłożone pomysły w [POMYSLY.md](POMYSLY.md), a droga do wyboru Progu w [analizie](https://claude.ai/artifact/QE7UW7GFHBfNffZKrweHrL).
 
-## Stan (2026-12-28)
+## Stan (2026-12-29): projekt zakończony
 
-- **Kodu aplikacji jeszcze nie ma.** Gotowe są specyfikacja, rdzeń referencyjny w Pythonie z 33 testami i zmyślony świat na 180 dni.
-- **Krok 0 jest zrobiony.** Przeszły 33 testy, `check.mjs` potwierdza zgodność 436 stanów i 379 zdarzeń, a `generate.py` odtwarza dane bez różnic.
-- **Folder:** `~/Projects/prog` na MacBooku. Kod jest też w publicznym repozytorium [nikagra/prog](https://github.com/nikagra/prog), gałąź `main`. Prawdziwe dane trzymamy osobno.
-- **Python:** na MacBooku jest tylko systemowy 3.9.6, a START.md wymaga 3.11 lub nowszego. Testy na nim przechodzą, ale przed etapem 2 trzeba zainstalować nowszy, jeśli serwer powstanie w Pythonie.
-- **Dalej:** etap 1, zaczynając od planu do akceptacji Mikity.
+- **Próg zostaje skończonym dziełem:** światem w przeglądarce z suwakiem od dnia 0 do 180. Etapów 2–4 nie robimy.
+- **Uruchomienie:** polecenia klienta są w [CLAUDE.md](../CLAUDE.md). Kod leży w `client/`.
+- **Zgodność:** klient daje wszystkie 436 stanów z `expected_states.json`. Ten plik ma tylko co dziesiąty dzień, więc `replay.mjs` porównano też z rdzeniem w Pythonie dla wszystkich 181 dni (4153 stany).
+- **Folder:** `~/Projects/prog` na MacBooku i publiczne repozytorium [nikagra/prog](https://github.com/nikagra/prog), gałąź `main`.
 
-## Na co odpowiada ten PoC
+## Wynik PoC
 
-1. Czy widok świata mówi Mikicie więcej niż zwykła lista uprawnień? Pokaże to etap 1. Jeśli nie, można na nim skończyć.
-2. Czy Mikita chce, żeby nieużywany dostęp znikał sam? Pokaże to dopiero prawdziwe użycie w etapie 4.
+1. **Czy widok świata mówi więcej niż zwykła lista uprawnień? Nie.** Mikita sprawdził etap 1: te same fakty widać na liście, a rozbudowana tabela odpowiada na więcej pytań, bo można ją filtrować, sortować i przeszukiwać. Widok potrzebowałby do tego interfejsu, który zrobiłby z niego gorszą tabelę. Przyjemniej się za to na niego patrzy i wizualizacja broni się sama.
+2. **Czy nieużywany dostęp ma znikać sam? Nie sprawdziliśmy tego w użyciu**, ale do zdjęć pomysł nie pasuje. Rzadko się do nich wraca, a brak odwiedzin nie znaczy, że przestały być ważne.
 
-## Następne kroki
+Wygasanie nieużywanych dostępów to osobny pomysł na później, opisany w [POMYSLY.md](POMYSLY.md).
 
-Kryteria ukończenia etapów są w SPEC, a prompty do nich w [START.md](../START.md).
+## Kroki
 
 - [x] **0. Fundament**
-  - Załóż repozytorium git z gałęzią `main` i zrób pierwszy commit.
-  - Uruchom sprawdzenia z `CLAUDE.md`. Powinny przejść 33 testy, a dane mają być zgodne.
-  - Załóż repozytorium `nikagra/prog` na GitHubie i wypchnij `main`. Jeśli brakuje dostępu, powiedz Mikicie, co ma zrobić.
-  - Odhacz ten krok i zaktualizuj Stan. Etapu 1 jeszcze nie zaczynaj.
-- [ ] **1. Świat z danych:** suwak czasu w przeglądarce, bez serwera.
-- [ ] **Decyzja Mikity po etapie 1:** czy widok mówi więcej niż lista? Sprawdza na iPhonie i laptopie.
-- [ ] **Decyzja przed etapem 2:** kopia czy przejście oraz język serwera (niżej).
-- [ ] **2. Rdzeń i serwer**
-- [ ] **3. Gość**
-- [ ] **4. Prawdziwe życie**
+- [x] **1. Świat z danych:** suwak czasu w przeglądarce, bez serwera.
+- [x] **Decyzja Mikity po etapie 1:** kończymy na nim.
+
+Etapy 2–4 (serwer, gość, prawdziwe życie) są opisane w SPEC, ale nie powstaną.
 
 ## Decyzje
 
@@ -40,9 +33,7 @@ Kryteria ukończenia etapów są w SPEC, a prompty do nich w [START.md](../START
 | 2026-12-27 | To PoC, nie produkt | Osobne narzędzie ma wąskie zastosowanie |
 | 2026-12-28 | Projekt prowadzi aplikacja Claude, a pracę wykonuje Claude Code na laptopie | Tak samo jak w Shiori |
 | 2026-12-28 | Repozytorium jest publiczne, a prawdziwe dane trzymamy osobno | Prywatnego nie dało się od razu dodać do projektu w aplikacji Claude, a w repozytorium i tak są tylko zmyślone dane |
-
-## Otwarte pytania
-
-- Pierwszy prawdziwy próg: kopia czy przejście do istniejącego narzędzia? Porównanie jest w [POMYSLY.md](POMYSLY.md).
-- Serwer w Pythonie z FastAPI, jak rdzeń referencyjny, czy w TypeScripcie z Hono, jak Shiori?
-- Czy 60 dni to dobry domyślny czas życia progu? Na razie to propozycja, a nie decyzja.
+| 2026-12-28 | Równina jest wypukła, a mgła gęstnieje od środka świata | Horyzont jest z każdej strony, więc zapomniane progi z przodu nie rosną i nie wychodzą z kadru |
+| 2026-12-28 | Jeden słup bramy nie kruszy się do końca | Wysokość mówi, jak szeroki jest dostęp, także tuż przed zniknięciem |
+| 2026-12-28 | Karta progu nie ma przycisku zamknięcia | Bez serwera byłby atrapą |
+| 2026-12-29 | Próg kończy się na etapie 1 jako dzieło, bez serwera | Widok nie mówi więcej niż lista, ale przyjemniej się na niego patrzy |

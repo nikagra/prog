@@ -90,6 +90,8 @@ Pusta równina o zmierzchu, na niej framugi bez ścian. Używane stoją w jasnym
 
 ## Etapy
 
+Projekt zakończył się na etapie 1. Etapy 2–4 zostają jako opis pomysłu; powód jest w [PLAN.md](PLAN.md).
+
 **1. Świat z danych.** Przeglądarka odtwarza `data/events.jsonl` i ma suwak czasu. Bez serwera i kryptografii. Gotowe, gdy stany zgadzają się z `data/expected_states.json` dla wszystkich dni, a obraz spełnia tabelę powyżej.
 
 **2. Rdzeń i serwer.** Najpierw decyzja właściciela: pierwszy prawdziwy próg jest kopią czy przejściem do istniejącego narzędzia (`docs/POMYSLY.md`). Potem serwer HTTP na bazie `reference/prog_core.py`, szyfrogramy na dysku, pęk kluczy w osobnym pliku. Widok właściciela działa tylko z tego samego komputera. Gotowe, gdy wszystkie testy praw przechodzą także przez HTTP, a świat z etapu 1 pokazuje progi z serwera.

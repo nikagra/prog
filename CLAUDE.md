@@ -1,6 +1,6 @@
 # Próg
 
-Osobista pamięć, w której dostęp do rzeczy istnieje, dopóki ktoś z niego korzysta.
+Osobista pamięć, w której dostęp do rzeczy istnieje, dopóki ktoś z niego korzysta. Projekt zakończył się na etapie 1; wynik jest w `docs/PLAN.md`. Etapów 2–4 nie zaczynaj bez wyraźnej prośby Mikity.
 
 Zanim zaczniesz, przeczytaj:
 
@@ -15,7 +15,12 @@ Gdy zmiana posuwa projekt naprzód, zaktualizuj `docs/PLAN.md` w tym samym PR.
 - Testy praw: `.venv/bin/python -m pytest reference -q`
 - Zgodność danych z drugą implementacją: `node reference/check.mjs`
 - Odtworzenie danych: `.venv/bin/python data/generate.py`
-- Klient, od etapu 1: serwer deweloperski na porcie 5183, testy e2e na 5184. Porty 5173 i 5174 zajmuje Shiori.
+- Klient, w folderze `client/`: `npm install`, a do testów e2e raz `npx playwright install chromium-headless-shell webkit`
+  - `npm run dev`: serwer deweloperski na porcie 5183. Porty 5173 i 5174 zajmuje Shiori
+  - `npm test`: typy oraz testy stanów i układu
+  - `npm run e2e -- --trace off`: testy w przeglądarce na porcie 5184 i zrzuty w `client/test-results/shots/`
+  - `npm run build && npm run preview -- --host`: podgląd w sieci domowej, na porcie 5183
+  - Parametry adresu: `?day=60` dzień na start, `?n=200` sztuczny tłum, `?fps` pomiar klatek
 
 ## Zasady, których nie wolno złamać
 
@@ -44,6 +49,8 @@ Te same zasady co w Shiori:
 
 - Pracuj na gałęzi i otwieraj PR do `main`. Wyjątkiem jest krok 0 z planu. Nie scalaj bez zgody Mikity i nie przepisuj wypchniętych commitów.
 - Przed scaleniem zrób przegląd na laptopie: `/code-review-ad`, a jeśli nie ma go w tym folderze, `/code-review`. Sprawdź każde znalezisko w kodzie, napraw prawdziwe, a przy odrzuconych podaj powód.
+- Nie rób osobnych commitów tylko o planie lub statusie. Zmiany w `docs/PLAN.md` idą razem z właściwą zmianą.
+- Mikita scala PR-y przez squash and merge.
 - Tytuły commitów i PR są po angielsku, z prefiksem Conventional Commits i pasującym emoji na końcu, np. `feat: fade thresholds with time 🌒`.
 - Nie zmieniaj ani nie pomijaj testów tylko po to, żeby przeszły. Porażkę zgłoś razem z wynikiem.
 
@@ -66,7 +73,7 @@ Te same zasady co w Shiori:
 - `START.md`: jak prowadzić projekt w aplikacji Claude, instrukcje projektu i prompty etapów
 - `docs/PLAN.md`: stan i następne kroki
 - `docs/SPEC.md`: źródło prawdy o prawach i budowie
-- `docs/POMYSLY.md`: odłożone pomysły i decyzja przed etapem 2
+- `docs/POMYSLY.md`: odłożone pomysły
 - `reference/`: rdzeń w Pythonie z testami praw i niezależne odtwarzanie w JavaScripcie. To wzorzec: zmieniaj go tylko razem ze SPEC
 - `data/`: zmyślony świat na 180 dni, zdarzenia, stany wzorcowe i pliki zastępcze
-- `client/`, `server/`: powstaną w etapach 1 i 2
+- `client/`: świat w przeglądarce. Stany liczy przez `reference/replay.mjs`, układ jest w `src/layout.ts`, a WebGL2 w `src/render/`
