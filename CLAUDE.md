@@ -38,7 +38,7 @@ Gdy zmiana posuwa projekt naprzód, zaktualizuj `docs/PLAN.md` w tym samym PR.
 
 - Rób jeden etap ze SPEC naraz i nie wyprzedzaj następnego. Pomysłów z `docs/POMYSLY.md` nie realizuj bez prośby.
 - To PoC. Gdy etap pokaże, że pomysł nie działa, powiedz to wprost, zamiast dokładać funkcje.
-- Zanim dodasz zależność, powiedz po co. Klient: TypeScript z Vite i czystym WebGL2, testy w Vitest i Playwright w rozmiarach iPhone'a i laptopa. Serwer: domyślnie Python z FastAPI, ale to jeszcze otwarte pytanie z `docs/PLAN.md`.
+- Zanim dodasz zależność, powiedz po co. Klient: TypeScript z Vite i czystym WebGL2, testy w Vitest i Playwright w rozmiarach iPhone'a i laptopa.
 - Etap kończy się dowodem: wynikiem testów, a dla obrazu także zrzutami ekranu, które sam oceniasz względem tabeli „Obraz świata”.
 - Zanim ruszy następny etap, Mikita sprawdza bieżący na iPhonie i laptopie. Jego uwagi mają pierwszeństwo.
 - Interfejs po polsku, identyfikatory w kodzie po angielsku.
