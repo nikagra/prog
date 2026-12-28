@@ -30,7 +30,7 @@ Wątek na laptopie działa, dopóki komputer nie śpi, a aplikacja Claude jest o
 Projekt buduje Próg: PoC osobistej pamięci, w której dostęp do rzeczy istnieje, dopóki ktoś z niego korzysta. Ma sprawdzić, czy widok progów mówi mi więcej niż zwykła lista uprawnień.
 
 Gdzie
-- Kod leży w ~/Projects/prog na moim MacBooku, a od kroku 0 także w prywatnym repozytorium nikagra/prog, gałąź main.
+- Kod leży w ~/Projects/prog na moim MacBooku, a od kroku 0 także w publicznym repozytorium nikagra/prog, gałąź main. Prawdziwe dane trzymamy osobno, poza repozytorium.
 - Każdy wątek zaczyna od CLAUDE.md i docs/PLAN.md. Stan, decyzje i następne kroki zapisuje w docs/PLAN.md, a nie tylko w pamięci projektu, bo wątki na laptopie jej nie wczytują.
 - Wątki uruchamiaj na laptopie, a w chmurze tylko na moją prośbę. Nad jedną rzeczą pracuje albo laptop, albo chmura, a drugie miejsce tylko pobiera zmiany.
 

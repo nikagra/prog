@@ -6,7 +6,7 @@ Gdzie projekt stoi i co dalej. Każdy wątek zaczyna od tego pliku. Prawa i budo
 
 - **Kodu aplikacji jeszcze nie ma.** Gotowe są specyfikacja, rdzeń referencyjny w Pythonie z 33 testami i zmyślony świat na 180 dni.
 - **Krok 0 jest zrobiony.** Przeszły 33 testy, `check.mjs` potwierdza zgodność 436 stanów i 379 zdarzeń, a `generate.py` odtwarza dane bez różnic.
-- **Folder:** `~/Projects/prog` na MacBooku. Kod jest też w prywatnym repozytorium [nikagra/prog](https://github.com/nikagra/prog), gałąź `main`.
+- **Folder:** `~/Projects/prog` na MacBooku. Kod jest też w publicznym repozytorium [nikagra/prog](https://github.com/nikagra/prog), gałąź `main`. Prawdziwe dane trzymamy osobno.
 - **Python:** na MacBooku jest tylko systemowy 3.9.6, a START.md wymaga 3.11 lub nowszego. Testy na nim przechodzą, ale przed etapem 2 trzeba zainstalować nowszy, jeśli serwer powstanie w Pythonie.
 - **Dalej:** etap 1, zaczynając od planu do akceptacji Mikity.
 
@@ -22,7 +22,7 @@ Kryteria ukończenia etapów są w SPEC, a prompty do nich w [START.md](../START
 - [x] **0. Fundament**
   - Załóż repozytorium git z gałęzią `main` i zrób pierwszy commit.
   - Uruchom sprawdzenia z `CLAUDE.md`. Powinny przejść 33 testy, a dane mają być zgodne.
-  - Załóż prywatne repozytorium `nikagra/prog` na GitHubie i wypchnij `main`. Jeśli brakuje dostępu, powiedz Mikicie, co ma zrobić.
+  - Załóż repozytorium `nikagra/prog` na GitHubie i wypchnij `main`. Jeśli brakuje dostępu, powiedz Mikicie, co ma zrobić.
   - Odhacz ten krok i zaktualizuj Stan. Etapu 1 jeszcze nie zaczynaj.
 - [ ] **1. Świat z danych:** suwak czasu w przeglądarce, bez serwera.
 - [ ] **Decyzja Mikity po etapie 1:** czy widok mówi więcej niż lista? Sprawdza na iPhonie i laptopie.
@@ -39,6 +39,7 @@ Kryteria ukończenia etapów są w SPEC, a prompty do nich w [START.md](../START
 | 2026-12-27 | Próg zamiast panelu udostępnień | Bliższy Mikicie i łatwiej przy nim o motywację |
 | 2026-12-27 | To PoC, nie produkt | Osobne narzędzie ma wąskie zastosowanie |
 | 2026-12-28 | Projekt prowadzi aplikacja Claude, a pracę wykonuje Claude Code na laptopie | Tak samo jak w Shiori |
+| 2026-12-28 | Repozytorium jest publiczne, a prawdziwe dane trzymamy osobno | Prywatnego nie dało się od razu dodać do projektu w aplikacji Claude, a w repozytorium i tak są tylko zmyślone dane |
 
 ## Otwarte pytania
 
