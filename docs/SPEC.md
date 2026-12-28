@@ -82,13 +82,15 @@ Pusta równina o zmierzchu, na niej framugi bez ścian. Używane stoją w jasnym
 - Promień kręgu rośnie z liczbą progów, żeby używane się nie zasłaniały. Układ, w którym wszystkie zbiegają się do środka, jest nieczytelny.
 - Kamera patrzy z góry pod kątem około 35° i można ją obracać.
 - Miejsce ruiny wynika z jej identyfikatora, a nie z kierunku dawnego progu, bo kierunek zdradzałby gościa.
-- Dotknięcie progu pokazuje gościa, rzecz, ostatnie przekroczenie, dzień zniknięcia i przycisk zamknięcia.
+- Dotknięcie progu pokazuje gościa, rzecz, ostatnie przekroczenie, dzień zniknięcia i przycisk zamknięcia. Etap 1 nie ma tego przycisku, bo bez serwera byłby atrapą.
 - Istnieje też zwykła lista z tymi samymi danymi, dla czytników ekranu i testów. Jest pomocnicza.
 - 200 progów ma działać płynnie na telefonie.
 
 `docs/szkic-dzien-120.png` i `docs/szkic-dni-0-60-120-180.png` powstały z danych przykładowych według tej tabeli. Pokazują układ i znaczenie, a nie docelową jakość.
 
 ## Etapy
+
+Projekt zakończył się na etapie 1. Etapy 2–4 zostają jako opis pomysłu; powód jest w [PLAN.md](PLAN.md).
 
 **1. Świat z danych.** Przeglądarka odtwarza `data/events.jsonl` i ma suwak czasu. Bez serwera i kryptografii. Gotowe, gdy stany zgadzają się z `data/expected_states.json` dla wszystkich dni, a obraz spełnia tabelę powyżej.
 

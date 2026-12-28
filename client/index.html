@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#161a30" />
+    <link rel="icon" href="data:," />
+    <title>Próg</title>
+  </head>
+  <body>
+    <canvas id="world" aria-hidden="true"></canvas>
+    <header>
+      <h1>Próg</h1>
+      <button id="list-toggle" type="button" aria-expanded="false" aria-controls="list">Lista</button>
+    </header>
+    <button id="whole" type="button" hidden>Cały świat</button>
+    <section id="list" class="sr-only" aria-label="Lista progów"></section>
+    <footer>
+      <section id="card" aria-live="polite" hidden></section>
+      <div id="time">
+        <output id="day" for="slider"></output>
+        <input id="slider" type="range" min="0" step="1" aria-label="Dzień świata" />
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

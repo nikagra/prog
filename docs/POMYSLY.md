@@ -1,6 +1,10 @@
 # Pomysły na później
 
-Nie realizuj ich bez wyraźnej prośby. Pierwszy punkt wymaga decyzji przed etapem 2, reszta czeka na swój warunek.
+Projekt zakończył się na etapie 1, więc to archiwum pomysłów. Nie realizuj ich bez wyraźnej prośby.
+
+## Osobny pomysł: wygasanie nieużywanych dostępów
+
+Reguła pasuje tam, gdzie nieużywane naprawdę znaczy zbędne: tokeny, aplikacje z dostępem do poczty, agenci AI. Zacząć od listy i reguły wygasania, a obraz dodać najwyżej jako ekran powitalny.
 
 ## Do rozstrzygnięcia przed etapem 2: kopia czy przejście
 
