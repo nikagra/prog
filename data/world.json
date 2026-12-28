@@ -1,0 +1,334 @@
+{
+ "days": 180,
+ "guests": [
+  {
+   "id": "owner",
+   "name": "Ty"
+  },
+  {
+   "id": "babcia",
+   "name": "Babcia"
+  },
+  {
+   "id": "dziadek",
+   "name": "Dziadek"
+  },
+  {
+   "id": "ciocia",
+   "name": "Ciocia"
+  },
+  {
+   "id": "kuzyn",
+   "name": "Kuzyn"
+  },
+  {
+   "id": "ola",
+   "name": "Ola z dawnej pracy"
+  },
+  {
+   "id": "klub",
+   "name": "Klub fotograficzny"
+  },
+  {
+   "id": "rekruter_a",
+   "name": "Rekruter, firma A"
+  },
+  {
+   "id": "rekruter_b",
+   "name": "Rekruter, firma B"
+  },
+  {
+   "id": "agent",
+   "name": "Agent AI"
+  }
+ ],
+ "things": [
+  {
+   "id": "lato",
+   "name": "Album: lato",
+   "kind": "album",
+   "items": 64,
+   "media": [
+    "media/lato-1.jpg",
+    "media/lato-2.jpg"
+   ]
+  },
+  {
+   "id": "ogrod",
+   "name": "Album: ogród",
+   "kind": "album",
+   "items": 52,
+   "media": [
+    "media/ogrod-1.jpg",
+    "media/ogrod-2.jpg"
+   ]
+  },
+  {
+   "id": "urodziny",
+   "name": "Album: urodziny",
+   "kind": "album",
+   "items": 38,
+   "media": [
+    "media/urodziny-1.jpg",
+    "media/urodziny-2.jpg"
+   ]
+  },
+  {
+   "id": "gory",
+   "name": "Album: góry",
+   "kind": "album",
+   "items": 120,
+   "media": [
+    "media/gory-1.jpg",
+    "media/gory-2.jpg"
+   ]
+  },
+  {
+   "id": "cv",
+   "name": "CV",
+   "kind": "file",
+   "items": 1,
+   "media": [
+    "media/cv.md"
+   ]
+  },
+  {
+   "id": "przepisy",
+   "name": "Przepisy",
+   "kind": "notes",
+   "items": 24,
+   "media": [
+    "media/przepisy.md"
+   ]
+  },
+  {
+   "id": "kalendarz",
+   "name": "Kalendarz",
+   "kind": "calendar",
+   "items": 180,
+   "media": [
+    "media/kalendarz.json"
+   ]
+  },
+  {
+   "id": "umowa",
+   "name": "Skan umowy",
+   "kind": "file",
+   "items": 1,
+   "media": [
+    "media/umowa.md"
+   ]
+  },
+  {
+   "id": "lektury",
+   "name": "Lista lektur",
+   "kind": "notes",
+   "items": 9,
+   "media": [
+    "media/lektury.md"
+   ]
+  }
+ ],
+ "thresholds": [
+  {
+   "id": "t01",
+   "guest": "owner",
+   "thing": "lato",
+   "opened": 0,
+   "life": 60,
+   "note": "właściciel wraca co jakiś czas"
+  },
+  {
+   "id": "t02",
+   "guest": "babcia",
+   "thing": "lato",
+   "opened": 0,
+   "life": 60,
+   "note": "stały gość"
+  },
+  {
+   "id": "t03",
+   "guest": "dziadek",
+   "thing": "lato",
+   "opened": 0,
+   "life": 60,
+   "note": "przestaje wracać"
+  },
+  {
+   "id": "t04",
+   "guest": "ciocia",
+   "thing": "lato",
+   "opened": 0,
+   "life": 60,
+   "note": "jedna wizyta; druga spóźniona o dzień"
+  },
+  {
+   "id": "t05",
+   "guest": "owner",
+   "thing": "ogrod",
+   "opened": 0,
+   "life": 60,
+   "note": "właściciel zapomina, ale t06 żyje dalej"
+  },
+  {
+   "id": "t06",
+   "guest": "babcia",
+   "thing": "ogrod",
+   "opened": 0,
+   "life": 60,
+   "note": "babcia pamięta za właściciela"
+  },
+  {
+   "id": "t07",
+   "guest": "klub",
+   "thing": "ogrod",
+   "opened": 10,
+   "life": 60,
+   "note": "wyniesiono, potem zapomniano"
+  },
+  {
+   "id": "t08",
+   "guest": "owner",
+   "thing": "urodziny",
+   "opened": 30,
+   "life": 60,
+   "note": "właściciel wraca rzadko"
+  },
+  {
+   "id": "t09",
+   "guest": "babcia",
+   "thing": "urodziny",
+   "opened": 30,
+   "life": 60,
+   "note": "uratowany w ostatnim dniu (45 + 59)"
+  },
+  {
+   "id": "t10",
+   "guest": "ciocia",
+   "thing": "urodziny",
+   "opened": 30,
+   "life": 60,
+   "note": "zamknięty przez właściciela; wizyta 55 odrzucona"
+  },
+  {
+   "id": "t11",
+   "guest": "kuzyn",
+   "thing": "urodziny",
+   "opened": 30,
+   "life": 60,
+   "note": "nigdy nieodwiedzony; próba w dniu zniknięcia"
+  },
+  {
+   "id": "t12",
+   "guest": "owner",
+   "thing": "gory",
+   "opened": 0,
+   "life": 60,
+   "note": "największy album"
+  },
+  {
+   "id": "t13",
+   "guest": "ola",
+   "thing": "gory",
+   "opened": 0,
+   "life": 60,
+   "note": "znajomość, która wygasa"
+  },
+  {
+   "id": "t14",
+   "guest": "kuzyn",
+   "thing": "gory",
+   "opened": 100,
+   "life": 60,
+   "note": "otwarty późno"
+  },
+  {
+   "id": "t15",
+   "guest": "owner",
+   "thing": "cv",
+   "opened": 0,
+   "life": 60,
+   "note": "właściciel"
+  },
+  {
+   "id": "t16",
+   "guest": "rekruter_a",
+   "thing": "cv",
+   "opened": 20,
+   "life": 30,
+   "note": "krótki próg z wyniesieniem"
+  },
+  {
+   "id": "t17",
+   "guest": "rekruter_b",
+   "thing": "cv",
+   "opened": 22,
+   "life": 30,
+   "note": "nikt nie otworzył"
+  },
+  {
+   "id": "t18",
+   "guest": "owner",
+   "thing": "przepisy",
+   "opened": 0,
+   "life": 60,
+   "note": "używany co tydzień"
+  },
+  {
+   "id": "t19",
+   "guest": "babcia",
+   "thing": "przepisy",
+   "opened": 5,
+   "life": 60,
+   "note": "wyniesiony, a nadal odwiedzany"
+  },
+  {
+   "id": "t20",
+   "guest": "agent",
+   "thing": "przepisy",
+   "opened": 40,
+   "life": 14,
+   "note": "agent, z którego zrezygnowano"
+  },
+  {
+   "id": "t21",
+   "guest": "owner",
+   "thing": "kalendarz",
+   "opened": 0,
+   "life": 60,
+   "note": "używany stale"
+  },
+  {
+   "id": "t22",
+   "guest": "agent",
+   "thing": "kalendarz",
+   "opened": 40,
+   "life": 14,
+   "note": "szeroki dostęp agenta, porzucony"
+  },
+  {
+   "id": "t23",
+   "guest": "owner",
+   "thing": "umowa",
+   "opened": 10,
+   "life": 60,
+   "note": "dokument, o którym się zapomina"
+  },
+  {
+   "id": "t24",
+   "guest": "owner",
+   "thing": "lektury",
+   "opened": 0,
+   "life": 60,
+   "note": "uratowany w ostatnim dniu (50 + 59), potem ginie"
+  },
+  {
+   "id": "t25",
+   "guest": "ola",
+   "thing": "lektury",
+   "opened": 5,
+   "life": 60,
+   "note": "dwa razy uratowany w ostatnim dniu"
+  }
+ ]
+}
