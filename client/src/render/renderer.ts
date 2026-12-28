@@ -1,5 +1,5 @@
 import type { Camera } from '../camera';
-import { GATE_WIDTH, groundAt, type Layout } from '../layout';
+import { GATE_POST, GATE_WIDTH, groundAt, type Layout } from '../layout';
 import type { Threshold } from '../world';
 import { cube, grid, ground, MARK_FLOATS, marks, STONE_FLOATS, stones } from './geometry';
 import common from './shaders/common.glsl?raw';
@@ -121,7 +121,7 @@ export class Renderer {
       gl.uniform1f(at('u_outer'), layout.outer);
       gl.uniform1f(at('u_curve'), layout.curve);
       gl.uniform1f(at('u_horizon'), 1 - horizon[1] / camera.height);
-      gl.uniform1f(at('u_width'), GATE_WIDTH - 0.5);
+      gl.uniform1f(at('u_width'), GATE_WIDTH - 2 * GATE_POST + 0.02);
       gl.uniform1f(at('u_selected'), selected);
       gl.uniform3f(at('u_right'), Math.cos(camera.yaw), 0, -Math.sin(camera.yaw));
       gl.bindVertexArray(vao);

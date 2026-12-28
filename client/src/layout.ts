@@ -2,6 +2,10 @@ import type { Threshold } from './world';
 
 /** Szerokość bramy w jednostkach świata. */
 export const GATE_WIDTH = 1.3;
+/** Szerokość jednego słupa. */
+export const GATE_POST = 0.26;
+/** Najdalsza ruina, w promieniach krawędzi świata. Kamera musi ją objąć. */
+export const RUIN_REACH = 1.13;
 const SLOT = 1.7;
 const GUEST_GAP = 0.45; // przerwa między gośćmi, w szerokościach miejsca
 
@@ -11,11 +15,11 @@ export interface Layout { inner: number; outer: number; curve: number; places: P
 /** Wysokość rośnie z logarytmem liczby elementów: furtka dla jednego pliku, brama dla całego kalendarza. */
 export const gateHeight = (items: number) => 1.35 + 0.52 * Math.log2(Math.max(1, items));
 
-/** Odległość od środka: używane stoją na kręgu, zużyte na krawędzi świata. */
+/** Odległość od środka: używane stoją na kręgu, zużyte na krawędzi świata. To samo liczy `common.glsl`. */
 export const radiusOf = (layout: Pick<Layout, 'inner' | 'outer'>, vividness: number) =>
   layout.inner + (layout.outer - layout.inner) * (1 - vividness);
 
-/** Równina jest płaska w kręgu i opada poza nim, więc horyzont jest z każdej strony. */
+/** Równina jest płaska w kręgu i opada poza nim, więc horyzont jest z każdej strony. To samo liczy `common.glsl`. */
 export const groundAt = (layout: Pick<Layout, 'inner' | 'curve'>, radius: number) =>
   -layout.curve * Math.max(0, radius - layout.inner) ** 2;
 
@@ -47,7 +51,7 @@ export function layOut(thresholds: Threshold[]): Layout {
       height: gateHeight(t.items),
       // Tylko z identyfikatora: kierunek dawnego progu zdradzałby gościa.
       ruinAngle: hash01(t.id, 1) * 2 * Math.PI,
-      ruinRadius: outer * (1.05 + 0.08 * hash01(t.id, 2)),
+      ruinRadius: outer * (RUIN_REACH - 0.08 * hash01(t.id, 2)),
     })),
   };
 }

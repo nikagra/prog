@@ -58,7 +58,6 @@ export function stateOn(t: Threshold, day: number): State | null {
 
 /** Blask, z jakim próg znikł: 0 ze starości, więcej, gdy zamknął go właściciel. */
 export function vividnessAtEnd(t: Threshold, goneOn: number): number {
-  const before = stateOn(t, goneOn - 1);
-  if (!before || before.stage === 'gone') return 0;
-  return goneOn - before.last >= t.life ? 0 : before.vividness;
+  const unclosed = stateOn({ ...t, events: t.events.filter((e) => e.type !== 'close') }, goneOn);
+  return !unclosed || unclosed.stage === 'gone' ? 0 : unclosed.vividness;
 }

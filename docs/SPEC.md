@@ -82,7 +82,7 @@ Pusta równina o zmierzchu, na niej framugi bez ścian. Używane stoją w jasnym
 - Promień kręgu rośnie z liczbą progów, żeby używane się nie zasłaniały. Układ, w którym wszystkie zbiegają się do środka, jest nieczytelny.
 - Kamera patrzy z góry pod kątem około 35° i można ją obracać.
 - Miejsce ruiny wynika z jej identyfikatora, a nie z kierunku dawnego progu, bo kierunek zdradzałby gościa.
-- Dotknięcie progu pokazuje gościa, rzecz, ostatnie przekroczenie, dzień zniknięcia i przycisk zamknięcia.
+- Dotknięcie progu pokazuje gościa, rzecz, ostatnie przekroczenie, dzień zniknięcia i przycisk zamknięcia. Etap 1 nie ma tego przycisku, bo bez serwera byłby atrapą.
 - Istnieje też zwykła lista z tymi samymi danymi, dla czytników ekranu i testów. Jest pomocnicza.
 - 200 progów ma działać płynnie na telefonie.
 

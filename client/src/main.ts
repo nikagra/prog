@@ -21,6 +21,7 @@ const listToggle = $<HTMLButtonElement>('list-toggle');
 const camera = new Camera(layout);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const TOUCH = 22; // zapas na palec, w pikselach CSS
+const STILL = 6; // tyle palec może drgnąć, zanim stuknięcie stanie się obrotem
 
 let day = 0;
 let selected = -1;
@@ -85,26 +86,35 @@ function draw(now: number) {
     }
   });
   renderer?.draw(looks, camera, selected, Math.min(devicePixelRatio, 2));
-  whole.hidden = camera.zoom <= 1.001;
+  whole.hidden = camera.whole;
   document.documentElement.dataset.settled = String(!moving);
   if (moving || meter) requestDraw();
   else previous = 0;
   meter?.(now);
 }
 
+/** Gdzie stoi próg albo jego ruina; null, gdy nic nie widać. */
+function standing(i: number) {
+  const look = targets[i], place = layout.places[i];
+  if (!look.gate && !look.ruin) return null;
+  const angle = look.gate ? place.angle : place.ruinAngle;
+  const radius = look.gate ? radiusOf(layout, look.vividness) : place.ruinRadius;
+  const height = look.gate ? place.height : 0.6;
+  const base: [number, number, number] = [Math.cos(angle) * radius, groundAt(layout, radius), Math.sin(angle) * radius];
+  const top: typeof base = [base[0], base[1] + height, base[2]];
+  return { angle, base, top, ruin: !look.gate };
+}
+
 /** Próg albo ruina najbliżej palca. */
 function pick(x: number, y: number): number {
   const m = camera.matrix();
   let best = -1, bestScore = TOUCH;
-  targets.forEach((look, i) => {
-    if (!look.gate && !look.ruin) return;
-    const place = layout.places[i];
-    const angle = look.gate ? place.angle : place.ruinAngle;
-    const radius = look.gate ? radiusOf(layout, look.vividness) : place.ruinRadius;
-    const height = look.gate ? place.height : 0.6;
-    const base: [number, number, number] = [Math.cos(angle) * radius, groundAt(layout, radius), Math.sin(angle) * radius];
+  targets.forEach((_, i) => {
+    const place = standing(i);
+    if (!place) return;
+    const { angle, base } = place;
     const [bx, by, depth] = camera.project(base, m);
-    const [, ty] = camera.project([base[0], base[1] + height, base[2]], m);
+    const [, ty] = camera.project(place.top, m);
     // Połowa widocznej szerokości: brama stojąca bokiem jest wąska.
     const edge = GATE_WIDTH / 2;
     const [ex] = camera.project([base[0] - Math.sin(angle) * edge, base[1], base[2] + Math.cos(angle) * edge], m);
@@ -117,17 +127,15 @@ function pick(x: number, y: number): number {
   return best;
 }
 
-/** Miejsca progów na ekranie, dla testów e2e. */
+// Tylko dla testów e2e: miejsca progów na ekranie i obrót widoku. Testy sprawdzają zbudowaną wersję, więc to zostaje.
 function spots() {
   const m = camera.matrix();
-  return targets.flatMap((look, i) => {
-    if (!look.gate && !look.ruin) return [];
-    const place = layout.places[i];
-    const angle = look.gate ? place.angle : place.ruinAngle;
-    const radius = look.gate ? radiusOf(layout, look.vividness) : place.ruinRadius;
-    const [x, y] = camera.project([Math.cos(angle) * radius,
-      groundAt(layout, radius) + (look.gate ? place.height / 2 : 0.2), Math.sin(angle) * radius], m);
-    return [{ id: thresholds[i].id, x, y, ruin: !look.gate }];
+  return targets.flatMap((_, i) => {
+    const place = standing(i);
+    if (!place) return [];
+    const [x, bottom] = camera.project(place.base, m);
+    const [topX, top] = camera.project(place.top, m);
+    return [{ id: thresholds[i].id, x: (x + topX) / 2, y: (top + bottom) / 2, top, bottom, ruin: place.ruin }];
   });
 }
 Object.assign(window, { prog: { spots, turn: (yaw: number) => { camera.yaw = yaw; requestDraw(); } } });
@@ -140,6 +148,7 @@ const middle = () => {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, spread: Math.hypot(a.x - b.x, a.y - b.y) };
 };
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || e.ctrlKey) return; // menu kontekstowe połyka pointerup
   canvas.setPointerCapture(e.pointerId);
   if (!fingers.size) travelled = 0;
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -158,15 +167,17 @@ canvas.addEventListener('pointermove', (e) => {
   } else {
     finger.x = e.clientX; finger.y = e.clientY;
     travelled += Math.hypot(dx, dy);
-    if (travelled <= 6) return;
+    if (travelled <= STILL) return;
     camera.rotate(dx);
   }
   requestDraw();
 });
 canvas.addEventListener('pointerup', (e) => {
-  if (fingers.delete(e.pointerId) && travelled <= 6) select(pick(e.clientX, e.clientY));
+  if (fingers.delete(e.pointerId) && travelled <= STILL) select(pick(e.clientX, e.clientY));
 });
-canvas.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId));
+for (const lost of ['pointercancel', 'lostpointercapture'] as const) {
+  canvas.addEventListener(lost, (e) => fingers.delete(e.pointerId));
+}
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   camera.zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY);
@@ -178,9 +189,9 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 whole.addEventListener('click', () => { camera.reset(); requestDraw(); });
 slider.addEventListener('input', () => setDay(Number(slider.value)));
 listToggle.addEventListener('click', () => {
-  const open = list.classList.toggle('sr-only');
-  listToggle.setAttribute('aria-expanded', String(!open));
-  listToggle.textContent = open ? 'Lista' : 'Świat';
+  const hidden = list.classList.toggle('sr-only');
+  listToggle.setAttribute('aria-expanded', String(!hidden));
+  listToggle.textContent = hidden ? 'Lista' : 'Świat';
 });
 
 function resize() {
@@ -190,7 +201,6 @@ function resize() {
   });
   requestDraw();
 }
-addEventListener('resize', resize);
 
 function startRenderer() {
   try {
@@ -226,3 +236,4 @@ slider.max = String(world.days);
 startRenderer();
 setDay(Number(params.get('day')));
 resize();
+addEventListener('resize', resize);

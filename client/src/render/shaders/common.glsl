@@ -9,6 +9,7 @@ uniform float u_outer;   // krawędź świata
 uniform float u_curve;
 uniform float u_horizon; // wysokość horyzontu na ekranie, 0..1
 
+// groundAt i radiusOf muszą liczyć to samo co src/layout.ts: z niego korzystają kamera i trafianie palcem.
 float groundAt(float r) {
   float d = max(0.0, r - u_inner);
   return -u_curve * d * d;

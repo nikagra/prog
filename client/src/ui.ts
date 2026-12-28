@@ -21,7 +21,9 @@ export function describe(t: Threshold, state: State, day: number): Description {
       rows: [['Znikł', `dzień ${state.gone_on}`], ['Wyniesiono', state.taken ? 'tak' : 'nie']],
     };
   }
-  const opening = state.last === t.opened ? ', otwarcie progu' : '';
+  // Gość mógł przyjść już w dniu otwarcia, więc sama data nie wystarczy.
+  const visited = t.events.some((e) => e.ok && e.type !== 'open' && e.type !== 'close' && e.day === state.last);
+  const opening = visited ? '' : ', otwarcie progu';
   const rows: Row[] = [
     ['Stan', STAGES[state.stage]],
     ['Ostatnie przekroczenie', `dzień ${state.last} (${ago(day - state.last)}${opening})`],

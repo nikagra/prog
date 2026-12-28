@@ -4,7 +4,7 @@ Osobista pamięć, w której dostęp do rzeczy istnieje, dopóki ktoś z niego k
 
 Zanim zaczniesz, przeczytaj:
 
-- `docs/PLAN.md`: stan, następne kroki, decyzje i otwarte pytania
+- `docs/PLAN.md`: stan, wynik PoC i decyzje
 - `docs/SPEC.md`: pięć praw, model, zaufanie, obraz świata i etapy
 
 Gdy zmiana posuwa projekt naprzód, zaktualizuj `docs/PLAN.md` w tym samym PR.
@@ -71,7 +71,7 @@ Te same zasady co w Shiori:
 ## Układ
 
 - `START.md`: jak prowadzić projekt w aplikacji Claude, instrukcje projektu i prompty etapów
-- `docs/PLAN.md`: stan i następne kroki
+- `docs/PLAN.md`: stan, wynik PoC i decyzje
 - `docs/SPEC.md`: źródło prawdy o prawach i budowie
 - `docs/POMYSLY.md`: odłożone pomysły
 - `reference/`: rdzeń w Pythonie z testami praw i niezależne odtwarzanie w JavaScripcie. To wzorzec: zmieniaj go tylko razem ze SPEC

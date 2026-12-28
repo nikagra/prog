@@ -1,10 +1,9 @@
-import { GATE_WIDTH, hash01, type Layout } from '../layout';
+import { GATE_POST as POST, GATE_WIDTH, hash01, type Layout } from '../layout';
 import type { Threshold } from '../world';
 
 export const STONE_FLOATS = 20;
 export const MARK_FLOATS = 6;
 
-const POST = 0.26;
 const DEPTH = 0.34;
 const LINTEL = 0.3;
 
@@ -55,7 +54,7 @@ export function stones(thresholds: Threshold[], layout: Layout): Float32Array {
       // Spadające kamienie lądują po stronie słupa, który się kruszy.
       const fall = [side + wobble(1.3), Math.min(...size) * 0.42, wobble(1.5)];
       // Upadek mieści się między dwoma dniami, więc w żadnym dniu kamień nie wisi w powietrzu.
-      const dawn = fallAt ? (Math.floor(fallAt * t.life) + 0.9) / t.life : 0;
+      const dawn = fallAt ? (Math.floor(fallAt * t.life + 1e-6) + 0.9) / t.life : 0;
       out.push(...center, gate, ...size, ruin,
         wobble(0.03), wobble(0.05), wobble(0.03), random(),
         ...fall, dawn, wobble(1.2), wobble(3), wobble(1.2), 0.8 / t.life);
@@ -71,7 +70,7 @@ export function stones(thresholds: Threshold[], layout: Layout): Float32Array {
     }
     const third = (GATE_WIDTH + 0.24) / 3;
     const top = height - LINTEL / 2;
-    add([third, top, 0], [third * 0.985, LINTEL, DEPTH + 0.1], 0.32);
+    add([third, top, 0], [third * 0.985, LINTEL, DEPTH + 0.1], 1 / 3); // pierwszy dzień kruszenia
     add([0, top, 0], [third * 0.985, LINTEL * 1.12, DEPTH + 0.12], 0.28);
     add([-third, top, 0], [third * 0.985, LINTEL, DEPTH + 0.1]);
 
@@ -86,7 +85,7 @@ export function stones(thresholds: Threshold[], layout: Layout): Float32Array {
   return new Float32Array(out);
 }
 
-/** Płaskie znaki: światło, cień, ślady stóp, poświata, zaznaczenie. */
+/** Płaskie znaki: światło, cień, ślady stóp, poświata, zaznaczenie, cień ruiny. Numery rodzajów opisuje `decal.vert`. */
 export function marks(count: number): Float32Array {
   const out: number[] = [];
   for (let gate = 0; gate < count; gate++) {

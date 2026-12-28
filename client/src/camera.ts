@@ -1,4 +1,4 @@
-import { groundAt, type Layout } from './layout';
+import { groundAt, RUIN_REACH, type Layout } from './layout';
 
 type Vec3 = [number, number, number];
 export interface Insets { top: number; bottom: number }
@@ -6,7 +6,6 @@ export interface Insets { top: number; bottom: number }
 const PITCH = (35 * Math.PI) / 180;
 const FOV = (32 * Math.PI) / 180;
 const MAX_ZOOM = 6;
-const TALLEST = 5.5;
 
 /** Kamera krąży wokół świata pod stałym kątem 35°. Wszystkie piksele to piksele CSS. */
 export class Camera {
@@ -33,16 +32,18 @@ export class Camera {
     this.target = [0, 0];
     this.yaw = 0;
     this.shift = 0;
-    const r = this.layout.outer * 1.13;
-    const y = groundAt(this.layout, r);
+    // Najwyżej na ekranie bywa brama w połowie drogi, zanim ziemia mocniej opadnie, więc liczy się kilka promieni.
+    const { inner, outer } = this.layout;
+    const radii = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => inner + (outer * RUIN_REACH - inner) * k);
+    const tallest = Math.max(...this.layout.places.map((p) => p.height));
     const room = this.height - insets.top - insets.bottom;
-    for (this.distance = this.layout.outer * 1.5; ; this.distance *= 1.02) {
+    // W bardzo niskim oknie świat się nie zmieści, więc szukanie ma kres.
+    for (this.distance = this.layout.outer * 1.5; this.distance < this.layout.outer * 20; this.distance *= 1.02) {
       let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
       for (let i = 0; i < 48; i++) {
         const a = (i / 48) * 2 * Math.PI;
-        // Najwyższa brama stoi najdalej na krawędzi, a ruiny za nią są niskie.
-        for (const h of [0, TALLEST]) {
-          const p = this.project([Math.cos(a) * r, y + h, Math.sin(a) * r]);
+        for (const [r, h] of radii.flatMap((r) => [[r, 0], [r, tallest]])) {
+          const p = this.project([Math.cos(a) * r, groundAt(this.layout, r) + h, Math.sin(a) * r]);
           left = Math.min(left, p[0]); right = Math.max(right, p[0]);
           top = Math.min(top, p[1]); bottom = Math.max(bottom, p[1]);
         }
@@ -74,7 +75,7 @@ export class Camera {
     const { forward: f, right: r, up: u, eye: e } = this.basis();
     const s = 1 / Math.tan(FOV / 2);
     const sx = s / (this.width / this.height);
-    const near = 0.5, far = 4000;
+    const near = 0.5, far = this.distance + this.layout.outer * 4;
     const a = (far + near) / (far - near), b = (-2 * far * near) / (far - near);
     const dot = (v: Vec3) => v[0] * e[0] + v[1] * e[1] + v[2] * e[2];
     const lift = (-2 * this.shift) / this.height;
@@ -127,7 +128,7 @@ export class Camera {
   }
 
   private moveTarget(dx: number, dz: number) {
-    if (this.zoom <= 1.001) {
+    if (this.whole) {
       this.target = [0, 0];
       return;
     }
@@ -135,6 +136,11 @@ export class Camera {
     const far = Math.hypot(x, z) / this.layout.outer;
     if (far > 1) { x /= far; z /= far; }
     this.target = [x, z];
+  }
+
+  /** Czy widać cały świat, bez przybliżenia. */
+  get whole() {
+    return this.zoom <= 1.001;
   }
 
   rotate(dx: number) {

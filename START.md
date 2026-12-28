@@ -2,7 +2,7 @@
 
 > Projekt zakończył się na etapie 1. Wynik jest w [docs/PLAN.md](docs/PLAN.md), a instrukcje i prompty niżej zostają jako zapis tego, jak powstawał.
 
-Próg prowadzisz tak jak Shiori: projekt w aplikacji Claude zbiera rozmowę i wątki, a pracę wykonuje Claude Code na laptopie. Na laptopie potrzebne są Python 3.11 lub nowszy i Node 20 lub nowszy.
+Próg prowadzisz tak jak Shiori: projekt w aplikacji Claude zbiera rozmowę i wątki, a pracę wykonuje Claude Code na laptopie. Na laptopie potrzebne są Python 3.11 lub nowszy i Node 22.12 lub nowszy.
 
 1. **Udostępnij folder.** W aplikacji Claude na laptopie otwórz Settings › Claude Code (w części wersji: Code) i znajdź Remote Control. Ustaw **Continue and start new sessions** i dodaj `~/Projects/prog` do listy **Folders**.
 
