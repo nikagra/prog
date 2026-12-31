@@ -24,6 +24,22 @@ Wygasanie nieużywanych dostępów to osobny pomysł na później, opisany w [PO
 
 Etapy 2–4 (serwer, gość, prawdziwe życie) są opisane w SPEC, ale nie powstaną.
 
+## Kurs: grafika Progu
+
+Nowy pomysł z 2026-12-31, osobny od etapów 2–4: krótkie lekcje, dzięki którym Mikita zrozumie grafikę Progu. Lekcja to jedna samodzielna strona w `course/`: 10–15 minut czytania także na telefonie, potem zadania w edytorze GLSL na tej samej stronie. `client/` zostaje nietknięty, a `node course/check.mjs` sprawdza, czy cytowany kod jest taki jak w Progu.
+
+Poziom: Mikita miał do czynienia z grafiką 3D i odświeża podstawy. Przy wektorach i macierzach wystarczy przypomnienie rodzajów operacji.
+
+- [ ] **1. Niebo** (`course/01-sky.html`): czym jest shader i jak powstaje kolor piksela. Gotowa, czeka na uwagi Mikity o poziomie i tempie
+- [ ] **2. Ziemia:** trójkąty, kamera i macierze
+- [ ] **3. Szum i mgła:** faktura i głębia z samej matematyki
+- [ ] **4. Jedna brama:** sześciany, normalne i światło
+- [ ] **5. Wiele bram naraz:** instancje i dane w teksturze
+- [ ] **6. Czas:** jak suwak kruszy słupy i osadza kurz
+- [ ] **7. Blask i cienie:** przezroczystość i kolejność rysowania
+
+Na lekcję 3: `hash` dla liczb całkowitych powtarza się co 50 × 100 komórek. W ditheringu tego nie widać, w gwiazdach z lekcji 1 już tak.
+
 ## Decyzje
 
 | Data | Decyzja | Powód |

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lekcja 1: niebo Progu</title>
+<meta name="claude:search" content="Pierwsza lekcja kursu WebGL2 po polsku, zbudowana na shaderze nieba z projektu Próg. Tłumaczy, czym jest shader i jak powstaje kolor piksela, z żywym niebem do dotykania, przypomnieniem wektorów i edytorem GLSL z zadaniami. Ciemna strona w kolorach zmierzchu. Shader tutorial, playground, kurs grafiki 3D.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--night:#161a30;--deep:#0f1224;--violet:#3a3158;--rose:#e3a3a6;--ink:#f3ede6;--quiet:#c3bdd0;--line:#4b4468}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{color-scheme:dark;margin:0;background:var(--night);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(26px,4.4vw,36px);line-height:1.12;font-weight:700;text-wrap:balance}
+h3{font-size:20px;line-height:1.3}
+a{color:var(--rose);text-underline-offset:3px}
+code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+code{font-size:.88em;overflow-wrap:anywhere;color:#ffdcd3}
+pre{overflow-x:auto;background:var(--deep);padding:16px;border-radius:10px;font-size:14px;line-height:1.6;tab-size:2}
+pre code{font-size:inherit;color:var(--ink);overflow-wrap:normal}
+pre i{font-style:normal;color:#a9a2bd}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.band{padding:clamp(40px,6vw,76px) max(5vw,18px)}
+.violet{background:var(--violet)}
+.violet pre{background:#231d3a}
+.in{max-width:1080px;margin:0 auto;display:grid;gap:22px}
+.text{display:grid;gap:16px;max-width:66ch}
+.two{display:grid;gap:28px}
+.src,figcaption,.small{font-size:14.5px;color:var(--quiet)}
+
+/* Niebo z sondą */
+.hero{position:relative;height:min(62vh,560px);min-height:400px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.hero h1{position:absolute;left:max(5vw,18px);right:max(5vw,18px);top:28px;pointer-events:none}
+#pin{position:absolute;width:26px;height:26px;margin:-13px;border:2px solid var(--ink);border-radius:50%;box-shadow:0 0 0 1px #0008;pointer-events:none}
+#pin::after{content:"";position:absolute;inset:9px;background:var(--ink);border-radius:50%}
+.probe{background:var(--deep);padding:18px max(5vw,18px)}
+.probe>div{max-width:1080px;margin:auto;display:grid;gap:14px}
+.probe dl{display:grid;gap:4px 20px;font-size:15px}
+.probe dl div{display:flex;flex-wrap:wrap;gap:0 10px}
+.probe dt{color:var(--quiet)}
+.probe dd{font-variant-numeric:tabular-nums}
+#sw{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;vertical-align:-.2em;margin-right:8px}
+label{display:block}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rose)}
+
+/* Droga piksela */
+.flow{list-style:none;padding:0;display:grid;gap:2px}
+.flow li{background:var(--deep);padding:16px;display:grid;gap:2px}
+.flow b{font-size:24px;line-height:1.2}
+.flow span{color:var(--quiet);font-size:15.5px}
+
+table{border-collapse:collapse;width:100%;font-size:16px}
+th{text-align:left;color:var(--quiet);font-weight:600}
+td,th{padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+
+svg{display:block;width:100%;max-width:440px;height:auto}
+svg text{fill:var(--ink);font:600 15px "Hanken Grotesk",system-ui,sans-serif}
+
+.strip{display:grid;gap:4px;margin-bottom:16px}
+.strip div{height:44px;border-radius:6px}
+.strip u{display:block;height:7px;border:2px solid var(--ink);border-top:0;position:relative}
+.axis{position:relative;height:24px;font-size:14px;color:var(--quiet)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#band{width:100%;height:300px;display:block;border-radius:10px}
+.halves{display:grid;grid-template-columns:1fr 1fr;font-size:15px;padding-bottom:6px}
+
+/* Warsztat */
+.shop{display:flex;flex-direction:column;gap:24px;max-width:1240px;margin:0 auto}
+.bench{display:contents}
+.view{position:sticky;top:0;z-index:2;order:1;background:var(--night);padding:8px 0}
+.view canvas{display:block;width:100%;height:27vh;border-radius:10px}
+.tasks{order:2}.tasks,#quiz{display:grid;gap:36px}.tasks pre{background:var(--night)}
+.edit{order:3;display:grid;gap:12px}
+textarea{display:block;width:100%;background:var(--deep);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:16px;line-height:1.55;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+#frag{height:460px}#vert{height:136px}
+button{font-family:inherit;font-weight:600;font-size:16px;line-height:1.3;color:var(--ink);background:var(--violet);border:1px solid #6b6190;border-radius:10px;min-height:44px;padding:9px 16px;cursor:pointer;text-align:left}
+button:hover:not(:disabled){border-color:var(--rose)}
+button.go{background:var(--rose);border-color:var(--rose);color:#24152a}
+button:disabled{cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between}.bar button{flex:none}
+#log{font-size:14px;white-space:pre-wrap;color:var(--quiet);overflow-wrap:anywhere}
+#log.bad{color:#ffb4a8}
+.task{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px}
+.opts{display:grid;gap:8px}
+.opts button[data-s=ok]{border:2px solid var(--rose)}
+.opts button[data-s=no]{opacity:.65;text-decoration:line-through}
+.why:empty{display:none}
+del,ins{display:block;text-decoration:none}
+del{color:#a9a2bd}ins{color:#ffdcd3}
+details{border-top:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+summary::before{content:"+";width:1.3em;color:var(--rose)}
+details[open]>summary::before{content:"−"}
+details>*+*{margin:0 0 12px}
+@media(min-width:760px){
+  .two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:48px}
+  .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .probe>div{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:40px}
+}
+@media(min-width:1000px){
+  .shop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+  .bench{display:grid;gap:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .view{position:static;padding:0}.view canvas{height:min(34vh,320px)}
+  textarea{font-size:14px}#frag{height:max(200px,calc(66vh - 320px))}#vert{height:112px}
+}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <canvas id="sky" tabindex="0" aria-label="Niebo Progu. Dotknij albo użyj strzałek, żeby wybrać piksel."></canvas>
+  <div id="pin"></div>
+  <h1>Skąd piksel nieba wie, jaki ma mieć kolor</h1>
+</div>
+<div class="probe"><div>
+  <dl class="mono">
+    <div><dt>gl_FragCoord.xy</dt><dd id="r1"></dd></div>
+    <div><dt>y</dt><dd id="r2"></dd></div>
+    <div><dt>h = y − u_horizon</dt><dd id="r3"></dd></div>
+    <div><dt>o_color</dt><dd><span id="sw"></span><span id="r4"></span></dd></div>
+  </dl>
+  <label for="hz">Wysokość horyzontu: <span id="hzv" class="mono"></span>
+    <input type="range" id="hz" min="0.2" max="0.95" step="0.01" value="0.62"></label>
+</div></div>
+
+<section class="band"><div class="in">
+  <div class="text">
+    <p>To u góry to nie obrazek, tylko shader nieba z Progu, który działa w tej chwili na Twoim GPU. Dotknij nieba w kilku miejscach i patrz na liczby. Zmieniaj też horyzont.</p>
+    <p>Zauważ dwie rzeczy. Gdy ruszasz się w bok, kolor stoi prawie w miejscu, bo zależy tylko od wysokości. Gdy ruszasz się w pionie, liczy się nie sama wysokość, ale odległość od horyzontu, czyli <code>h</code>. Cała lekcja tłumaczy te cztery wiersze liczb.</p>
+    <p class="small">Czytanie zajmuje około 12 minut i wystarczy do niego telefon. <a href="#warsztat">Zadania</a> są na końcu, w edytorze na tej samej stronie. Wygodniej zrobić je na laptopie.</p>
+  </div>
+</div></section>
+
+<section class="band violet"><div class="in">
+  <h2>Shader to funkcja wywoływana raz dla każdego piksela</h2>
+  <div class="text">
+    <p>Na procesorze narysowałbyś gradient pętlą: dla każdego wiersza, dla każdej kolumny policz kolor i zapisz go w tablicy. Na GPU pętli nie piszesz. Piszesz samo jej wnętrze, a karta uruchamia je dla tysięcy pikseli równocześnie.</p>
+    <p>Ma to swoją cenę. Wywołanie nie widzi wyniku sąsiada, nie pamięta poprzedniej klatki i nie może nic dopisać gdzie indziej. Zna tylko swoje położenie oraz wartości wspólne dla wszystkich. Dlatego w shaderze nie pytasz „co narysować?”, tylko <strong>„jestem w tym miejscu, więc jaki mam kolor?”</strong>.</p>
+    <p>Shadery występują w parach. Pierwszy mówi, gdzie leżą wierzchołki trójkąta, a drugi, jaki kolor mają piksele w jego środku:</p>
+  </div>
+  <ol class="flow">
+    <li><b>1 polecenie</b><span>JavaScript prosi: narysuj trójkąt z 3 wierzchołków.</span></li>
+    <li><b>3 wywołania</b><span>Vertex shader (<code>sky.vert</code>) podaje położenie każdego wierzchołka.</span></li>
+    <li><b>Rasteryzacja</b><span>Karta sama ustala, które piksele leżą w trójkącie. Tego kroku nie programujesz.</span></li>
+    <li><b>1 316 640 wywołań</b><span>Fragment shader (<code>sky.frag</code>) zwraca kolor każdego piksela.</span></li>
+  </ol>
+  <p class="small text">Ostatnia liczba to jedna klatka na ekranie iPhone'a 390 × 844. Próg liczy tam najwyżej 2 piksele na punkt w każdą stronę, czyli 780 × 1688.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Niebo to jeden trójkąt, większy niż ekran</h2>
+  <div class="two">
+    <div class="text">
+      <p>Karta graficzna rysuje trójkąty, a ekran jest prostokątem. Można go złożyć z dwóch trójkątów, ale prościej wziąć jeden tak duży, żeby ekran zmieścił się w środku. To, co wystaje, karta odcina.</p>
+      <pre><code data-src="vert"></code></pre>
+      <p class="src"><a href="https://github.com/nikagra/prog/blob/ad1fbed/client/src/render/shaders/sky.vert">sky.vert</a>, cały plik</p>
+    </div>
+    <figure>
+      <svg viewBox="-30 -20 440 400" role="img" aria-label="Duży trójkąt z ekranem w lewym dolnym rogu">
+        <path d="M20 340V20L340 340Z" fill="#3a3158"/>
+        <path d="M20 340V180H180V340Z" fill="#9c686f"/>
+        <text x="100" y="266" text-anchor="middle">ekran</text>
+        <g fill="#f3ede6"><circle cx="20" cy="340" r="5"/><circle cx="340" cy="340" r="5"/><circle cx="20" cy="20" r="5"/></g>
+        <text x="-18" y="366">0: (−1, −1)</text><text x="290" y="366">1: (3, −1)</text><text x="34" y="18">2: (−1, 3)</text>
+        <text x="190" y="176">(1, 1)</text>
+      </svg>
+    </figure>
+  </div>
+  <div class="text">
+    <p><code>gl_VertexID</code> to numer wierzchołka: 0, 1 albo 2. Przesunięcie i maska bitowa zamieniają go na punkty (0, 0), (2, 0) i (0, 2), a <code>p * 2.0 - 1.0</code> na (−1, −1), (3, −1) i (−1, 3).</p>
+    <p>Skąd takie współrzędne? Vertex shader oddaje wynik w układzie, w którym ekran zawsze sięga od −1 do 1 w obu osiach, niezależnie od liczby pikseli. Środek ekranu to (0, 0).</p>
+    <p>Zostają dwie jedynki na końcu <code>vec4</code>. Trzecia liczba to głębokość, a 1 znaczy „najdalej, jak się da”, więc niebo nigdy niczego nie zasłoni. Czwarta, <code>w</code>, odpowiada za perspektywę. Tutaj jest równa 1, czyli perspektywy nie ma. Wróci w lekcji 2 razem z macierzami.</p>
+  </div>
+</div></section>
+
+<section class="band violet"><div class="in">
+  <h2>Wektory: tyle przypomnienia wystarczy na niebo</h2>
+  <div class="text"><p>W GLSL <code>vec2</code>, <code>vec3</code> i <code>vec4</code> to zwykłe typy, jak <code>float</code>. Tym samym typem zapisujesz punkt, kierunek i kolor. Znaczenie nadajesz mu Ty.</p></div>
+  <table class="stack">
+    <thead><tr><th>Zapis z nieba</th><th>Co robi</th><th>Na co uważać</th></tr></thead>
+    <tbody>
+      <tr><td><code>p * 2.0 - 1.0</code></td><td>Skalar działa na każdą składową osobno: najpierw skaluje, potem przesuwa.</td><td>Odjęcie liczby od wektora w matematyce nie istnieje. Tu znaczy „odejmij od każdej składowej”.</td></tr>
+      <tr><td><code>p * vec2(123.34, 456.21)</code></td><td>Mnoży składowe parami: x przez x, y przez y. Wynik to wektor.</td><td>Gwiazdka między wektorami to <em>nie</em> iloczyn skalarny.</td></tr>
+      <tr><td><code>dot(p, p + 45.32)</code></td><td>Iloczyn skalarny: mnoży parami i sumuje. Wynik to jedna liczba.</td><td>W lekcji 4 powie, jak mocno ściana jest zwrócona do światła. Tu tylko miesza cyfry.</td></tr>
+      <tr><td><code>mix(a, b, t)</code></td><td>Interpolacja liniowa, <code>a * (1.0 - t) + b * t</code>. Dla t = 0 daje a, dla t = 1 daje b.</td><td>Dla kolorów to mieszanie farb, dla punktów to droga po odcinku.</td></tr>
+      <tr><td><code>gl_FragCoord.xy</code></td><td>Wybiera składowe. Możesz je też przestawić: <code>.yx</code>, <code>.rgb</code>, <code>.xxx</code>.</td><td><code>.xyz</code> i <code>.rgb</code> to te same miejsca pod innymi nazwami.</td></tr>
+    </tbody>
+  </table>
+  <div class="text">
+    <p>Macierzy niebo nie używa, więc zostawiam je na lekcję 2. Zapamiętaj na razie jedną niespodziankę: <code>macierz * wektor</code> i <code>macierz * macierz</code> to prawdziwe mnożenie macierzowe, a tylko <code>wektor * wektor</code> działa składowa po składowej.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Od numeru piksela do koloru</h2>
+  <div class="text">
+    <pre><code data-src="main"></code></pre>
+    <p class="src"><a href="https://github.com/nikagra/prog/blob/ad1fbed/client/src/render/shaders/sky.frag">sky.frag</a>, cały plik</p>
+    <p><code>gl_FragCoord</code> to położenie piksela, liczone od <strong>lewego dolnego</strong> rogu, odwrotnie niż w CSS. Wartości kończą się na ,5, bo wskazują środek piksela. Po podzieleniu przez wysokość obrazu dostajesz <code>y</code> od 0 na dole do 1 na górze. Dzięki temu niebo wygląda tak samo na telefonie i na laptopie.</p>
+    <p><code>u_res</code> i <code>u_horizon</code> to <strong>uniformy</strong>: wartości, które JavaScript ustawia przed rysowaniem, jednakowe dla wszystkich pikseli. Stąd przedrostek <code>u_</code>. Horyzont liczy kamera. Po otwarciu Progu wypada na wysokości 0,74 ekranu iPhone'a i 0,78 ekranu laptopa.</p>
+    <p>Resztę robi funkcja <code>dusk</code>:</p>
+    <pre><code data-src="dusk"></code></pre>
+    <p class="src"><a href="https://github.com/nikagra/prog/blob/ad1fbed/client/src/render/shaders/common.glsl#L35-L44">common.glsl</a>, wiersze 35–44</p>
+    <p>Kolor to trzy liczby od 0 do 1: czerwony, zielony, niebieski. <code>vec3(0.62, 0.41, 0.44)</code> to przygaszony róż. Są to wartości takie, jakie trafiają na ekran, dobrane na oko, bez udawania fizyki światła.</p>
+    <h3>smoothstep, czyli miękki próg</h3>
+    <p><code>smoothstep(a, b, x)</code> zwraca 0, gdy x jest poniżej a, 1, gdy jest powyżej b, a pomiędzy rośnie łagodnie: wolno rusza i wolno hamuje. Najpierw liczy, jaką część drogi z a do b przebył x, a potem wygładza ją wzorem <code>t * t * (3.0 - 2.0 * t)</code>. W parze z <code>mix</code> daje zdanie: „między tą a tą wysokością przejdź z koloru A w kolor B”. Tak powstaje całe niebo:</p>
+  </div>
+  <div id="strips"></div>
+  <div class="text">
+    <p>Klamra pod paskiem pokazuje, gdzie pracuje dany <code>smoothstep</code>. Dwa zakresy zachodzą na siebie, od 0,06 do 0,10, dlatego fiolet nie tworzy osobnego pasa. Ostatnie mieszanie zaczyna się już pod horyzontem, przy −0,09, więc mgła i niebo nie mają szwu.</p>
+    <p>Pierwszy wiersz funkcji przyciemnia mgłę ku dołowi ekranu. Jest w nim <code>-h</code>, bo pod horyzontem <code>h</code> jest ujemne, a tu potrzebna jest głębokość pod nim.</p>
+  </div>
+</div></section>
+
+<section class="band violet"><div class="in">
+  <h2>Szum, który usuwa pasy</h2>
+  <div class="text">
+    <p>Ekran zwykle ma 256 poziomów każdej barwy. Nocne niebo przechodzi powoli między podobnymi kolorami, więc jeden poziom zajmuje kilka albo kilkanaście wierszy i widać schodki. Poniżej ten sam wycinek nieba z kontrastem podbitym 14 razy:</p>
+  </div>
+  <figure>
+    <div class="halves"><span>Bez ditheringu</span><span>Z ditheringiem</span></div>
+    <canvas id="band"></canvas>
+  </figure>
+  <div class="text">
+    <p><strong>Dithering</strong> dodaje do każdego piksela odrobinę losowości przed zaokrągleniem. Tam, gdzie kolor wypada w połowie między dwoma poziomami, mniej więcej połowa pikseli zaokrągli się w górę, a połowa w dół. Oko uśrednia i widzi gładkie przejście.</p>
+    <pre><code data-src="noise"></code></pre>
+    <p class="src"><a href="https://github.com/nikagra/prog/blob/ad1fbed/client/src/render/shaders/common.glsl#L22-L48">common.glsl</a>, funkcje <code>hash</code> i <code>dither</code></p>
+    <p>GLSL nie ma funkcji losującej, więc <code>hash</code> tylko udaje losowość: mnoży położenie przez dziwne liczby i zostawia część ułamkową (<code>fract</code>). Ten sam piksel zawsze dostaje tę samą wartość, dlatego szum stoi w miejscu, zamiast migotać.</p>
+    <p><code>(hash(p) - 0.5) / 200.0</code> daje liczby od −0,0025 do 0,0025. Cała szerokość, 0,005, to trochę więcej niż jeden z 256 poziomów. Akurat tyle, żeby ukryć schodki, a samego szumu nie było widać.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Co robi JavaScript</h2>
+  <div class="text">
+    <p>Shader to dla przeglądarki zwykły tekst. Metoda <code>pass()</code> w <a href="https://github.com/nikagra/prog/blob/ad1fbed/client/src/render/renderer.ts#L59-L142">renderer.ts</a> robi z niego program, raz na starcie:</p>
+    <ol>
+      <li>Skleja <code>common.glsl</code> z plikiem nieba. GLSL nie ma importów, a wiersz <code>#version 300 es</code> musi być pierwszy, więc wspólny kawałek idzie na początek.</li>
+      <li>Kompiluje oba shadery i łączy je w program. Błędy składni wychodzą dopiero tutaj, w czasie działania strony.</li>
+      <li>Opisuje dane wierzchołków. Niebo ich nie potrzebuje, bo samo liczy położenie z numeru. Dostaje więc trzy zera, tylko po to, żeby liczba wierzchołków wyszła 3.</li>
+    </ol>
+    <p>Metoda <code>draw()</code> działa w każdej klatce: wybiera program, ustawia uniformy i woła <code>drawArraysInstanced</code>, czyli „narysuj”. Niebo idzie pierwsze i z wyłączonym zapisem głębokości. Potem ziemia i bramy po prostu je zamalowują.</p>
+    <p>To cała architektura. Pozostałe cztery pary shaderów przechodzą tę samą drogę, tylko z większą ilością danych.</p>
+  </div>
+</div></section>
+
+<section class="band" id="warsztat" style="background:var(--deep)">
+  <div class="shop">
+    <div class="bench">
+      <div class="view" style="background:var(--deep)"><canvas id="work" aria-label="Podgląd Twojego shadera"></canvas></div>
+      <div class="edit">
+        <div class="bar"><div id="log" class="mono" role="status"></div><button id="reset">Przywróć oryginał</button></div>
+        <label for="frag">Fragment shader</label>
+        <textarea id="frag" spellcheck="false" autocapitalize="off" autocomplete="off" style="background:var(--night)"></textarea>
+        <label for="vert">Vertex shader</label>
+        <textarea id="vert" spellcheck="false" autocapitalize="off" autocomplete="off" style="background:var(--night)"></textarea>
+      </div>
+    </div>
+    <div class="tasks">
+      <div class="text">
+        <h2>Warsztat: najpierw zepsuj, potem zbuduj</h2>
+        <p>W edytorze jest prawdziwe niebo Progu. Obraz zmienia się, gdy piszesz. Niczego tu nie uszkodzisz: to kopia, a Próg zostaje nietknięty. Twój kod zapisuje się w tej przeglądarce.</p>
+        <p>Przy każdej zmianie najpierw zgadnij, co się stanie, a dopiero potem ją uruchom.</p>
+      </div>
+      <div id="quiz"></div>
+      <div class="task">
+        <h3>Napisz sam: gwiazdy</h3>
+        <p>Dodaj do nieba gwiazdy: rzadkie, jaśniejsze od tła, gasnące ku horyzontowi. Wystarczą funkcje z tej lekcji oraz dwie nowe:</p>
+        <p><code>floor(x)</code> zaokrągla w dół, a <code>step(a, x)</code> zwraca 0 poniżej a i 1 od a w górę.</p>
+        <p class="small">GLSL nie zamienia sam liczb całkowitych na ułamkowe. Pisz <code>6.0</code>, nie <code>6</code>. To najczęstszy błąd na początku.</p>
+        <div class="row"><button class="go" id="start">Wstaw szkielet</button><button id="check">Sprawdź</button></div>
+        <p id="verdict" role="status"></p>
+        <div>
+          <details><summary>Podpowiedź 1: komórki</summary><p>Wszystkie piksele jednej gwiazdy muszą wylosować tę samą liczbę. Zrób więc z ich położeń jedno wspólne: <code>floor(gl_FragCoord.xy / 6.0)</code> daje numer komórki 6 × 6 pikseli.</p></details>
+          <details><summary>Podpowiedź 2: rzadkość</summary><p><code>hash(cell)</code> daje liczbę od 0 do 1. Co dwusetna jest większa niż 0,995, a <code>step</code> potrafi z tego zrobić 0 albo 1.</p></details>
+          <details><summary>Podpowiedź 3: gaśnięcie</summary><p>Niebo ma już miękki próg między fioletem a nocą. Pomnóż gwiazdę przez ten sam <code>smoothstep</code>.</p></details>
+          <details><summary>Rozwiązanie</summary><pre><code data-src="stars"></code></pre><button id="solve">Wstaw rozwiązanie</button></details>
+        </div>
+      </div>
+      <div class="task">
+        <h3>Dla chętnych: znajdź błąd w Progu</h3>
+        <p>Popatrz na swoje gwiazdy dłużej. Ich układ się powtarza. Zmniejsz komórkę do <code>3.0</code>, a zobaczysz to od razu. Skąd się to bierze?</p>
+        <details><summary>Odpowiedź</summary>
+          <p>Winny jest <code>hash</code>. Dla liczb całkowitych <code>fract(x * 123.34)</code> powtarza się co 50, bo 50 × 123,34 = 6167 bez reszty. W pionie powtórka przychodzi co 100, bo 100 × 456,21 = 45 621. Cały wzór ma więc tylko 50 × 100 komórek.</p>
+          <p>W ditheringu nikt tego nie zauważy, bo szum jest za słaby. W gwiazdach już widać. Spróbuj <code>hash(cell * 0.137)</code>: argument przestaje być całkowity i powtórka ucieka daleko poza ekran.</p></details>
+      </div>
+      <div class="task">
+        <h3>Co zabierasz z tej lekcji</h3>
+        <p>Fragment shader odpowiada na pytanie „jaki mam kolor?”, znając tylko swoje położenie i uniformy. <code>smoothstep</code> i <code>mix</code> zamieniają położenie w kolor. Jeden duży trójkąt wystarcza, żeby odpalić ten kod na całym ekranie.</p>
+        <p>W lekcji 2 trójkątów będą setki i dostaną miejsce w przestrzeni. Wtedy przydadzą się macierze.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+// Dosłowne kopie z client/src/render/shaders. course/check.mjs pilnuje, żeby się nie rozjechały.
+const SRC = {
+vert: `void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 1.0, 1.0);
+}`,
+main: `out vec4 o_color;
+void main() {
+  o_color = vec4(dusk(gl_FragCoord.y / u_res.y) + dither(gl_FragCoord.xy), 1.0);
+}`,
+hash: `float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}`,
+dusk: `// Zmierzch i mgła, w której znika krawędź świata. Wspólne dla wszystkich, żeby nic nie miało szwu.
+vec3 dusk(float y) {
+  float h = y - u_horizon;
+  vec3 mist = mix(vec3(0.31, 0.27, 0.40), vec3(0.13, 0.13, 0.23), smoothstep(0.0, 0.95, -h));
+  vec3 rose = vec3(0.62, 0.41, 0.44);
+  vec3 night = vec3(0.09, 0.11, 0.22);
+  vec3 sky = mix(rose, vec3(0.32, 0.26, 0.42), smoothstep(0.0, 0.10, h));
+  sky = mix(sky, night, smoothstep(0.06, 0.34, h));
+  return mix(mist, sky, smoothstep(-0.09, 0.015, h));
+}`,
+dither: `float dither(vec2 p) {
+  return (hash(p) - 0.5) / 200.0;
+}`,
+};
+SRC.noise = SRC.hash + '\n\n' + SRC.dither;
+SRC.stars = `vec2 cell = floor(gl_FragCoord.xy / 6.0);
+float star = step(0.995, hash(cell));
+star *= smoothstep(0.06, 0.34, h);
+color += star * vec3(0.8, 0.8, 0.7);`;
+
+const starMain = (body) => `out vec4 o_color;
+void main() {
+  float y = gl_FragCoord.y / u_res.y;
+  float h = y - u_horizon;
+  vec3 color = dusk(y);
+
+${body.replace(/^/gm, '  ')}
+
+  o_color = vec4(color + dither(gl_FragCoord.xy), 1.0);
+}`;
+const SKELETON = `// 1. Podziel ekran na komórki po 6 pikseli.
+// 2. Daj każdej komórce jedną liczbę z hash().
+// 3. Zapal mniej więcej jedną na dwieście.
+// 4. Zgaś gwiazdy przy horyzoncie i we mgle.
+// 5. Dodaj je do zmiennej color.`;
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+for (const el of document.querySelectorAll('[data-src]'))
+  el.innerHTML = esc(SRC[el.dataset.src]).replace(/\/\/.*/g, '<i>$&</i>');
+
+// #line zeruje numerację, więc błędy wskazują wiersz w edytorze.
+const HEAD = `#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 u_res;
+uniform float u_horizon;
+`;
+const full = (main) => [SRC.dusk, SRC.dither, main].join('\n\n');
+const withHash = (code) => HEAD + SRC.hash + '\n#line 1\n' + code;
+
+function painter(canvas) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  let program = null;
+  const build = (vert, frag) => {
+    const p = gl.createProgram();
+    let error = '';
+    for (const [type, name, text] of [[gl.VERTEX_SHADER, 'Vertex', HEAD + '#line 1\n' + vert], [gl.FRAGMENT_SHADER, 'Fragment', withHash(frag)]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, text);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        error += (gl.getShaderInfoLog(s) || '').replace(/\0/g, '').trim().replace(/ERROR: \d+:(\d+):/g, `${name} shader, wiersz $1:`) + '\n';
+      gl.attachShader(p, s);
+      gl.deleteShader(s);
+    }
+    if (!error) {
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) error = gl.getProgramInfoLog(p) || 'Nie udało się połączyć shaderów.';
+    }
+    if (error) { gl.deleteProgram(p); return { error: error.trim() }; }
+    return { program: p };
+  };
+  const draw = (horizon, p = program) => {
+    const k = Math.min(devicePixelRatio, 2);
+    const w = Math.max(1, Math.round(canvas.clientWidth * k)), h = Math.max(1, Math.round(canvas.clientHeight * k));
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(p);
+    gl.uniform2f(gl.getUniformLocation(p, 'u_res'), w, h);
+    gl.uniform1f(gl.getUniformLocation(p, 'u_horizon'), horizon);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  return {
+    gl, build, draw,
+    set(vert, frag) {
+      const r = build(vert, frag);
+      if (r.error) return r.error;
+      if (program) gl.deleteProgram(program);
+      program = r.program;
+      return '';
+    },
+    read(x, y, w, h) {
+      const out = new Uint8Array(w * h * 4);
+      gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, out);
+      return out;
+    },
+  };
+}
+
+const pl = (n, d) => n.toFixed(d).replace('.', ',').replace('-', '−');
+
+// Niebo z sondą
+const hero = painter($('sky'));
+let px = 0.62, py = 0.42;
+function showHero() {
+  const c = $('sky'), horizon = +$('hz').value;
+  hero.draw(horizon);
+  const x = Math.min(c.width - 1, Math.floor(px * c.width)), row = Math.min(c.height - 1, Math.floor((1 - py) * c.height));
+  const [r, g, b] = hero.read(x, row, 1, 1), y = (row + 0.5) / c.height, h = y - horizon;
+  $('pin').style.left = px * 100 + '%';
+  $('pin').style.top = py * 100 + '%';
+  $('hzv').textContent = pl(horizon, 2);
+  $('r1').textContent = `(${pl(x + 0.5, 1)}; ${pl(row + 0.5, 1)})`;
+  $('r2').textContent = `${pl(row + 0.5, 1)} / ${c.height} = ${pl(y, 3)}`;
+  $('r3').textContent = `${pl(h, 3)}, ${h < 0 ? 'pod horyzontem' : 'nad horyzontem'}`;
+  $('r4').textContent = `(${[r, g, b].map((v) => pl(v / 255, 2)).join('; ')})`;
+  $('sw').style.background = `rgb(${r} ${g} ${b})`;
+}
+
+// Paski: ta sama matematyka co w dusk(), policzona w JavaScripcie
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t);
+const first = (h) => mix([0.62, 0.41, 0.44], [0.32, 0.26, 0.42], ss(0, 0.1, h));
+const second = (h) => mix(first(h), [0.09, 0.11, 0.22], ss(0.06, 0.34, h));
+const dusk = (h) => mix(mix([0.31, 0.27, 0.4], [0.13, 0.13, 0.23], ss(0, 0.95, -h)), second(h), ss(-0.09, 0.015, h));
+const LO = -0.2, HI = 0.4, at = (h) => ((h - LO) / (HI - LO)) * 100;
+$('strips').innerHTML = [
+  ['Róż przechodzi w fiolet', first, 0, 0.1],
+  ['Na to wchodzi noc', second, 0.06, 0.34],
+  ['Od dołu wchodzi mgła i niebo jest gotowe', dusk, -0.09, 0.015],
+].map(([name, f, a, b]) => {
+  const stops = Array.from({ length: 61 }, (_, i) => `rgb(${f(LO + (i / 60) * (HI - LO)).map((v) => Math.round(v * 255)).join(' ')})`);
+  return `<div class="strip"><span>${name} <code>smoothstep(${a}, ${b}, h)</code></span><div style="background:linear-gradient(90deg,${stops})"></div><u style="margin-left:${at(a)}%;width:${at(b) - at(a)}%"></u></div>`;
+}).join('') + `<div class="axis">${[[-0.15, 'h = −0,15'], [0, '0, horyzont'], [0.2, '0,2'], [0.35, '0,35']].map(([h, t]) => `<span style="left:${at(h)}%">${t}</span>`).join('')}</div>`;
+
+// Pasy z bliska
+const band = painter($('band'));
+const BAND = full(`out vec4 o_color;
+void main() {
+  float h = mix(0.18, 0.22, gl_FragCoord.y / u_res.y);
+  vec3 c = dusk(h + u_horizon);
+  if (gl_FragCoord.x > u_res.x * 0.5) c += dither(gl_FragCoord.xy);
+  c = floor(c * 255.0 + 0.5) / 255.0;
+  o_color = vec4((c - dusk(0.2 + u_horizon)) * 14.0 + vec3(0.45, 0.38, 0.5), 1.0);
+}`);
+
+// Warsztat
+const HORIZON = 0.5;
+const work = painter($('work'));
+const ORIGINAL = { frag: full(SRC.main), vert: SRC.vert };
+let state = { ...ORIGINAL, picks: {} };
+const KEY = 'prog-course-01';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+window.claude?.hot?.snapshot(() => state);
+
+let good = false;
+function run() {
+  state.frag = $('frag').value;
+  state.vert = $('vert').value;
+  save();
+  const error = work.set(state.vert, state.frag);
+  good = !error;
+  $('log').className = error ? 'mono bad' : 'mono';
+  $('log').textContent = error ? error + '\nObraz pokazuje ostatnią działającą wersję.' : 'Kompiluje się.';
+  work.draw(HORIZON);
+}
+let timer;
+for (const id of ['frag', 'vert']) $(id).addEventListener('input', () => { $('verdict').textContent = ''; clearTimeout(timer); timer = setTimeout(run, 250); });
+function put(code) {
+  clearTimeout(timer);
+  $('frag').value = code.frag;
+  $('vert').value = code.vert;
+  $('verdict').textContent = '';
+  run();
+}
+$('reset').onclick = () => put(ORIGINAL);
+$('start').onclick = () => put({ vert: SRC.vert, frag: full(starMain(SKELETON)) });
+$('solve').onclick = () => put({ vert: SRC.vert, frag: full(starMain(SRC.stars)) });
+
+const QUIZ = [
+  { title: 'Niebo bez dzielenia', where: 'frag', from: 'dusk(gl_FragCoord.y / u_res.y)', to: 'dusk(gl_FragCoord.y)',
+    opts: ['Gradient odwróci się do góry nogami', 'Prawie cały ekran będzie w kolorze nocy', 'Nic się nie zmieni'], ok: 1,
+    why: 'Bez dzielenia y to numer wiersza: 0,5, potem 1,5, 2,5 i tak dalej. Już w drugim wierszu h przekracza 0,34, więc każdy smoothstep dobił do 1 i została sama noc. Tylko najniższy rząd pikseli ma jeszcze inny kolor.' },
+  { title: 'Ostry próg', where: 'frag', from: 'smoothstep(0.06, 0.34, h)', to: 'step(0.2, h)',
+    opts: ['Noc zacznie się nagle, od równej linii', 'Zniknie róż przy horyzoncie', 'Całe niebo zrobi się fioletowe'], ok: 0,
+    why: 'step zwraca tylko 0 albo 1, więc nie ma wartości pośrednich i nie ma przejścia. Róż zostaje, bo tworzy go wcześniejsze mieszanie.' },
+  { title: 'Za mały trójkąt', where: 'vert', from: 'p * 2.0 - 1.0', to: 'p - 1.0',
+    opts: ['Całe niebo zmniejszy się o połowę', 'Nic, karta i tak wypełni ekran', 'Połowa ekranu, po przekątnej, będzie czarna'], ok: 2,
+    why: 'Wierzchołki trafiają teraz w (−1, −1), (1, −1) i (−1, 1), czyli w trzy rogi ekranu. Poza trójkątem fragment shader w ogóle się nie uruchamia. Widoczna połowa się nie skurczyła, bo kolor zależy od gl_FragCoord, a nie od kształtu trójkąta.' },
+  { title: 'Czterdzieści razy więcej szumu', where: 'frag', from: '/ 200.0', to: '/ 5.0',
+    opts: ['Pojawi się kolorowe ziarno', 'Pojawi się ziarno, ale tylko jaśniejsze i ciemniejsze', 'Wrócą poziome pasy'], ok: 1,
+    why: 'dither zwraca jedną liczbę, a dodanie jej do vec3 zmienia czerwony, zielony i niebieski o tyle samo. Kolorowe ziarno wymagałoby trzech różnych liczb. Możesz spróbować.' },
+];
+function showQuiz() {
+  $('quiz').innerHTML = QUIZ.map((q, i) => {
+    const pick = state.picks[i], done = pick !== undefined;
+    return `<div class="task"><h3>${q.title}</h3><pre><code><del>- ${esc(q.from)}</del><ins>+ ${esc(q.to)}</ins></code></pre>
+      <div class="opts">${q.opts.map((o, j) => `<button id="q${i}-${j}" data-q="${i}" data-o="${j}" ${done ? 'disabled' : ''} data-s="${done ? (j === q.ok ? 'ok' : j === pick ? 'no' : '') : ''}">${o}</button>`).join('')}</div>
+      <p class="why">${done ? `<strong>${pick === q.ok ? 'Tak.' : 'Nie tym razem.'}</strong> ${q.why}` : ''}</p>
+      ${done ? `<div class="row"><button class="go" id="a${i}" data-apply="${i}">Pokaż to na obrazie</button></div>` : ''}</div>`;
+  }).join('');
+}
+$('quiz').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.apply) {
+    const q = QUIZ[b.dataset.apply];
+    put({ ...ORIGINAL, [q.where]: ORIGINAL[q.where].replace(q.from, q.to) });
+  } else {
+    state.picks[b.dataset.q] = +b.dataset.o;
+    save();
+    showQuiz();
+    $('a' + b.dataset.q).focus({ preventScroll: true });
+  }
+});
+
+// Porównuje obraz z czystym niebem: czy coś świeci nad horyzontem i czy nic nie świeci pod nim.
+$('check').onclick = () => {
+  clearTimeout(timer);
+  run();
+  if (!good) { $('verdict').textContent = 'Kod się nie kompiluje. Komunikat jest nad edytorem.'; return; }
+  const { width: w, height: h } = $('work');
+  const mine = work.read(0, 0, w, h);
+  const plain = work.build(SRC.vert, ORIGINAL.frag).program;
+  work.draw(HORIZON, plain);
+  const base = work.read(0, 0, w, h);
+  work.gl.deleteProgram(plain);
+  work.draw(HORIZON);
+  let above = 0, below = 0, dark = 0;
+  for (let i = 0; i < w * h; i++) {
+    const d = mine[i * 4] + mine[i * 4 + 1] + mine[i * 4 + 2] - base[i * 4] - base[i * 4 + 1] - base[i * 4 + 2];
+    if (d < -45) dark++;
+    if (Math.floor(i / w) / h < HORIZON) below += Math.abs(d) > 24;
+    else above += d > 60;
+  }
+  const share = above / (w * h * (1 - HORIZON));
+  $('verdict').textContent = dark > w * h * 0.01 ? 'Samo niebo też się zmieniło. Dodawaj gwiazdy do color, zamiast go zastępować.'
+    : below > 0 ? 'Coś świeci pod horyzontem. Pomnóż gwiazdy przez smoothstep, który tam daje 0.'
+    : share < 0.0002 ? 'Nie widzę jeszcze gwiazd nad horyzontem.'
+    : share > 0.05 ? 'Gwiazd jest za dużo. Podnieś próg w step.'
+    : 'Działa: gwiazdy są nad horyzontem, a mgła została czysta.';
+};
+
+if (hero && band && work) {
+  hero.set(SRC.vert, full(SRC.main));
+  band.set(SRC.vert, BAND);
+  const move = (e) => {
+    const r = $('sky').getBoundingClientRect();
+    px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    showHero();
+  };
+  $('sky').addEventListener('click', move);
+  $('sky').addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) move(e); });
+  $('sky').addEventListener('keydown', (e) => {
+    const d = { ArrowUp: [0, -0.02], ArrowDown: [0, 0.02], ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    px = Math.min(1, Math.max(0, px + d[0]));
+    py = Math.min(1, Math.max(0, py + d[1]));
+    showHero();
+  });
+  $('hz').addEventListener('input', showHero);
+  const start = (data) => {
+    let old = data?.frag ? data : null;
+    if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+    if (old?.frag) state = { ...state, ...old };
+    showQuiz();
+    put(state);
+    const sized = new ResizeObserver(() => { showHero(); band.draw(0.5); work.draw(HORIZON); });
+    for (const id of ['sky', 'band', 'work']) sized.observe($(id));
+  };
+  if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+} else {
+  showQuiz();
+  $('log').textContent = 'Ta przeglądarka nie uruchomiła WebGL2, więc obrazy i edytor nie zadziałają. Tekst lekcji jest kompletny.';
+}
+}
+</script>
+</body>
+</html>

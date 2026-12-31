@@ -76,4 +76,5 @@ Te same zasady co w Shiori:
 - `docs/POMYSLY.md`: odłożone pomysły
 - `reference/`: rdzeń w Pythonie z testami praw i niezależne odtwarzanie w JavaScripcie. To wzorzec: zmieniaj go tylko razem ze SPEC
 - `data/`: zmyślony świat na 180 dni, zdarzenia, stany wzorcowe i pliki zastępcze
+- `course/`: lekcje o grafice Progu, każda w jednym pliku HTML. Po zmianie shaderów uruchom `node course/check.mjs`
 - `client/`: świat w przeglądarce. Stany liczy przez `reference/replay.mjs`, układ jest w `src/layout.ts`, a WebGL2 w `src/render/`
